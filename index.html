@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Password QR Vault</title>
+		<link rel="stylesheet" href="styles.css?v=2" />
+	</head>
+	<body>
+		<main>
+			<h1>Password QR Vault</h1>
+
+			<div class="field">
+				<label for="master">Master password <small data-rule="master"></small></label>
+				<div class="pw">
+					<input id="master" type="password" data-rule="master" autocomplete="off" spellcheck="false" />
+					<button type="button" class="toggle">Show</button>
+				</div>
+			</div>
+
+			<nav class="tabs">
+				<button type="button" class="active" data-tab="encrypt">Encrypt</button>
+				<button type="button" data-tab="decrypt">Decrypt</button>
+			</nav>
+
+			<section id="panel-encrypt" class="panel">
+				<div class="field">
+					<label for="service">Service / domain name <small data-rule="service"></small></label>
+					<input id="service" type="text" data-rule="service" autocomplete="off" spellcheck="false" />
+				</div>
+				<div class="field">
+					<label for="userId">User ID <small data-rule="userId"></small></label>
+					<input id="userId" type="text" data-rule="userId" autocomplete="off" spellcheck="false" />
+				</div>
+				<div class="field">
+					<label for="password">Service password <small data-rule="password"></small></label>
+					<div class="pw">
+						<input
+							id="password"
+							type="password"
+							data-rule="password"
+							autocomplete="off"
+							spellcheck="false"
+						/>
+						<button type="button" class="toggle">Show</button>
+					</div>
+				</div>
+				<button id="encryptBtn" type="button" class="primary">Encrypt Password</button>
+				<div id="encryptMsg" class="banner" hidden></div>
+
+				<div id="result" hidden>
+					<canvas id="qr" title="Open this URL in a new tab"></canvas>
+					<div class="actions">
+						<button id="saveBtn" type="button">Save</button>
+						<button id="copyUrlBtn" type="button">Copy URL</button>
+						<button id="copyJsonBtn" type="button">Copy JSON</button>
+					</div>
+					<div id="resultMsg" class="banner" hidden></div>
+					<div class="field">
+						<label for="verifyMaster">Verify master password <small data-rule="master"></small></label>
+						<div class="pw">
+							<input
+								id="verifyMaster"
+								type="password"
+								data-rule="master"
+								autocomplete="off"
+								spellcheck="false"
+							/>
+							<button type="button" class="toggle">Show</button>
+							<button id="verifyBtn" type="button">Verify</button>
+						</div>
+					</div>
+					<div id="verifyMsg" class="banner" hidden></div>
+				</div>
+			</section>
+
+			<section id="panel-decrypt" class="panel" hidden>
+				<div class="field">
+					<label for="json">JSON value</label>
+					<textarea
+						id="json"
+						rows="5"
+						spellcheck="false"
+						placeholder='{"sn":"...","uid":"...","v":"..."}'
+					></textarea>
+				</div>
+				<button id="decryptBtn" type="button" class="primary">Decrypt Password</button>
+				<div id="decryptMsg" class="banner" hidden></div>
+				<div class="field">
+					<label for="output">Service password</label>
+					<div class="pw">
+						<input id="output" type="password" readonly />
+						<button type="button" class="toggle">Show</button>
+					</div>
+				</div>
+			</section>
+		</main>
+		<script src="crypto.js"></script>
+		<script src="utils.js"></script>
+		<script src="qr.js"></script>
+		<script src="app.js"></script>
+	</body>
+</html>

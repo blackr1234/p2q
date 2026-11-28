@@ -1,0 +1,148 @@
+:root {
+	--bg: #eef0f4;
+	--card: #fff;
+	--text: #1d2330;
+	--muted: #6b7280;
+	--accent: #2457d6;
+	--border: #cfd4dc;
+	--ok: #1e7e34;
+	--err: #c62828;
+}
+* {
+	box-sizing: border-box;
+}
+[hidden] {
+	display: none !important;
+}
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font:
+		16px/1.5 system-ui,
+		sans-serif;
+}
+main {
+	max-width: 680px;
+	margin: 24px auto;
+	padding: 24px;
+	background: var(--card);
+	border-radius: 12px;
+}
+h1 {
+	margin: 0 0 16px;
+	font-size: 1.4rem;
+}
+label {
+	display: block;
+	margin-bottom: 4px;
+	font-weight: 600;
+}
+small {
+	color: var(--muted);
+	font-weight: 400;
+}
+.field {
+	margin-top: 14px;
+	margin-bottom: 14px;
+}
+input,
+textarea {
+	width: 100%;
+	padding: 10px;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	font: inherit;
+	background: #fff;
+	color: inherit;
+}
+input:read-only {
+	background: #f6f7f9;
+}
+textarea {
+	resize: vertical;
+}
+.pw {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: stretch;
+	gap: 8px;
+}
+.pw input {
+	flex: 1 1 0;
+	width: auto;
+	min-width: 0;
+}
+.pw button {
+	flex: none;
+	white-space: nowrap;
+}
+button {
+	padding: 9px 14px;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	background: #fff;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+button.primary {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: #fff;
+}
+button:disabled {
+	opacity: 0.6;
+	cursor: wait;
+}
+.tabs {
+	display: flex;
+	gap: 4px;
+	margin-bottom: 16px;
+	border-bottom: 2px solid var(--border);
+}
+.tabs button {
+	border: 0;
+	border-radius: 8px 8px 0 0;
+	background: none;
+	color: var(--muted);
+	font-weight: 600;
+}
+.tabs button.active {
+	color: var(--accent);
+	box-shadow: inset 0 -3px var(--accent);
+}
+.banner {
+	margin: 12px 0;
+	padding: 10px 12px;
+	border-radius: 8px;
+	color: #fff;
+	white-space: pre-line;
+}
+.banner.error {
+	background: var(--err);
+}
+.banner.success {
+	background: var(--ok);
+}
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+canvas {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	margin: 16px auto;
+	border: 1px solid var(--border);
+	cursor: pointer;
+}
+@media (max-width: 700px) {
+	main {
+		min-height: 100vh;
+		margin: 0;
+		padding: 16px;
+		border-radius: 0;
+	}
+}
