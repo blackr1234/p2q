@@ -242,3 +242,86 @@ $("copyUrlBtn").onclick = onCopyUrl;
 $("copyJsonBtn").onclick = onCopyJson;
 $("qr").onclick = () => window.open(current.url, "_blank", "noopener");
 loadFragment();
+
+// ========== Decrypt from image - QR reader ==========
+
+(() => {
+	const $ = (id) => document.getElementById(id);
+	const drop = $("drop"),
+		file = $("file"),
+		out = $("out"),
+		status = $("status"),
+		view = $("view"),
+		preview = $("preview");
+	let last = null;
+
+	const render = () => {
+		if (!last) return;
+		out.value = last.text;
+	};
+	const setStatus = (msg, cls) => {
+		status.textContent = msg;
+		status.className = cls || "";
+		status.hidden = !cls;
+	};
+
+	async function handle(f) {
+		if (!f || !f.type.startsWith("image/")) {
+			setStatus("That is not an image file.", "err");
+			return;
+		}
+		preview.src = URL.createObjectURL(f);
+		preview.style.display = "block";
+		setStatus("Reading…");
+		out.value = "";
+		last = null;
+		await new Promise((r) => setTimeout(r, 30)); // let the UI paint before the heavy work
+		try {
+			last = await QRReader.decodeFile(f);
+			render();
+			setStatus(
+				`Decoded: version ${last.version}, error correction ${last.ecLevel}, mask ${last.mask}, ` +
+					`${last.errorsCorrected} byte(s) corrected.`,
+				"ok",
+			);
+		} catch (e) {
+			setStatus("Could not read a version 15 QR code: " + e.message, "err");
+		}
+	}
+
+	drop.addEventListener("click", () => file.click());
+	drop.addEventListener("keydown", (e) => {
+		if (e.key === "Enter" || e.key === " ") {
+			e.preventDefault();
+			file.click();
+		}
+	});
+	file.addEventListener("change", () => handle(file.files[0]));
+	["dragenter", "dragover"].forEach((t) =>
+		drop.addEventListener(t, (e) => {
+			e.preventDefault();
+			drop.classList.add("over");
+		}),
+	);
+	["dragleave", "drop"].forEach((t) =>
+		drop.addEventListener(t, (e) => {
+			e.preventDefault();
+			drop.classList.remove("over");
+		}),
+	);
+	drop.addEventListener("drop", (e) => handle(e.dataTransfer.files[0]));
+	// stop the browser from navigating to a file dropped outside the zone
+	["dragover", "drop"].forEach((t) => window.addEventListener(t, (e) => e.preventDefault()));
+	window.addEventListener("paste", (e) => {
+		const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith("image/"));
+		if (item) handle(item.getAsFile());
+	});
+	$("copy").addEventListener("click", () => {
+		out.select();
+		navigator.clipboard?.writeText(out.value).catch(() => document.execCommand("copy"));
+	});
+	$("open-url").addEventListener("click", () => {
+		out.select();
+		window.open(out.value, "_blank", "noopener");
+	});
+})();

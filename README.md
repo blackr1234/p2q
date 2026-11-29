@@ -81,12 +81,12 @@ Please review them and if there is any real issue or contradiction in the requir
 11. The project code will run on local without a web server (using file:// URL and localhost URL).
 12. The JavaScript must contain methods that can be easily tested.
 13. Apply classic-script style to all JS files.
-14. The project should consist of index.html, styles.css, app.js, utils.js, crypto.js, qr.js and test.js.
+14. The project should consist of index.html, styles.css, app.js, utils.js, crypto.js, qr-writer.js and test.js.
     - index.html must not exceed 100 lines of code.
     - app.js contains UI, user validation and Canvas code.
     - utils.js contains any non-cryptography utility code, such as Base64URL encode and decode, the 127-character output validation (Input validation 5), the AAD builder (using the version constant from crypto.js or reading from the "v" value), JSON building and URL handling.
     - crypto.js contains all cryptography code, such as padding, salt and IV generation, PBKDF2 and AES-GCM.
-    - qr.js contains QR code generation code including input length validation for QR version 20.
+    - qr-writer.js contains QR code generation code including input length validation for QR version 20.
 15. The project code MUST be tidy, concise and easy to read and maintain.
 16. For local environment, only need to support localhost as Crypto API may not work with IP addresses.
 
