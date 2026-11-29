@@ -66,11 +66,11 @@ async function withBusy(button, task) {
 }
 
 // ---------- Canvas ----------
-function drawImage(canvas, matrix, sn, uid, testing) {
+function drawImage(canvas, matrix, sn, uid, date, testing) {
 	const scale = 6,
 		quiet = 4,
 		head = 100,
-		foot = testing ? 44 : 0;
+		foot = 44;
 	const side = (matrix.length + quiet * 2) * scale;
 	canvas.width = side;
 	canvas.height = head + side + foot;
@@ -88,11 +88,9 @@ function drawImage(canvas, matrix, sn, uid, testing) {
 			if (dark) g.fillRect((x + quiet) * scale, head + (y + quiet) * scale, scale, scale);
 		}),
 	);
-	if (testing) {
-		g.fillStyle = "#c62828";
-		g.font = "bold 26px sans-serif";
-		g.fillText("(For testing only)", side / 2, head + side + 30);
-	}
+	// g.fillStyle = "#c62828";
+	g.font = "16px sans-serif";
+	g.fillText(`${date}${testing ? " (For testing only)" : ""}`, side / 2, head + side + 30);
 }
 
 // ---------- Actions ----------
@@ -121,7 +119,14 @@ async function onEncrypt() {
 		if (!isValidEncryptedString(v)) throw new Error("The encrypted string failed output validation.");
 		const json = buildJson(sn, uid, v);
 		const url = buildUrl(getBaseUrl(location, PRODUCTION_URL), json);
-		drawImage($("qr"), qrEncode(url), sn, uid, !isProduction(location.hostname));
+
+		const now = new Date();
+		const dateYYMMDD = new Date(now - now.getTimezoneOffset() * 60000)
+			.toISOString()
+			.slice(2, 10)
+			.replaceAll("-", "");
+
+		drawImage($("qr"), qrEncode(url), sn, uid, dateYYMMDD, !isProduction(location.hostname));
 		current = { sn, uid, v, url, json };
 		$("verifyMaster").value = "";
 		mask($("verifyMaster"));
@@ -173,7 +178,12 @@ function onSave() {
 	$("qr").toBlob((blob) => {
 		const link = document.createElement("a");
 		link.href = URL.createObjectURL(blob);
-		link.download = sanitizeFilename(`${current.sn}-${current.uid}.png`);
+		const now = new Date();
+		const dateYYMMDD = new Date(now - now.getTimezoneOffset() * 60000)
+			.toISOString()
+			.slice(2, 10)
+			.replaceAll("-", "");
+		link.download = sanitizeFilename(`${current.sn}-${current.uid}-${dateYYMMDD}.png`);
 		link.click();
 		setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 	});
