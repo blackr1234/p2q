@@ -90,7 +90,7 @@ function drawImage(canvas, matrix, sn, uid, date, testing) {
 	);
 	// g.fillStyle = "#c62828";
 	g.font = "16px sans-serif";
-	g.fillText(`${date}${testing ? " (For testing only)" : ""}`, side / 2, head + side + 30);
+	g.fillText(`${date}${testing ? "     For testing only" : ""}`, side / 2, head + side + 30);
 }
 
 // ---------- Actions ----------
@@ -126,7 +126,8 @@ async function onEncrypt() {
 			.slice(2, 10)
 			.replaceAll("-", "");
 
-		drawImage($("qr"), qrEncode(url), sn, uid, dateYYMMDD, !isProduction(location.hostname));
+		drawImage($("qr-canvas"), qrEncode(url), sn, uid, dateYYMMDD, !isProduction(location.hostname));
+		$("qr-url").href = url;
 		current = { sn, uid, v, url, json };
 		$("verifyMaster").value = "";
 		mask($("verifyMaster"));
@@ -175,7 +176,7 @@ async function onDecrypt() {
 }
 
 function onSave() {
-	$("qr").toBlob((blob) => {
+	$("qr-canvas").toBlob((blob) => {
 		const link = document.createElement("a");
 		link.href = URL.createObjectURL(blob);
 		const now = new Date();
@@ -216,7 +217,7 @@ function onCopyJson() {
 // ---------- Startup ----------
 function loadFragment() {
 	if (!location.hash.startsWith(FRAGMENT_PREFIX)) return;
-	switchTab("decrypt");
+	switchTab("decrypt-json");
 	try {
 		$("json").value = parseFragment(location.hash);
 	} catch {
@@ -247,35 +248,41 @@ document.addEventListener("click", (e) => {
 $("encryptBtn").onclick = () => withBusy($("encryptBtn"), onEncrypt);
 $("verifyBtn").onclick = () => withBusy($("verifyBtn"), onVerify);
 $("decryptBtn").onclick = () => withBusy($("decryptBtn"), onDecrypt);
-$("saveBtn").onclick = onSave;
+$("downloadQrButton").onclick = onSave;
 $("copyUrlBtn").onclick = onCopyUrl;
 $("copyJsonBtn").onclick = onCopyJson;
-$("qr").onclick = () => window.open(current.url, "_blank", "noopener");
+$("qr-canvas").onclick = () => window.open(current.url, "_blank", "noopener");
 loadFragment();
 
 // ========== Decrypt from image - QR reader ==========
 
 (() => {
 	const $ = (id) => document.getElementById(id);
-	const drop = $("drop"),
-		file = $("file"),
-		out = $("out"),
-		status = $("status"),
-		view = $("view"),
-		preview = $("preview");
+	const drop = $("drop");
+	const file = $("file");
+	const out = $("qr-output");
+	const status = $("status");
+	const preview = $("preview");
+	const buttonGroup = $("decrypt-qr-button-group");
 	let last = null;
 
 	const render = () => {
 		if (!last) return;
 		out.value = last.text;
+		status.hidden = false;
+		out.hidden = false;
+		buttonGroup.hidden = false;
 	};
 	const setStatus = (msg, cls) => {
 		status.textContent = msg;
 		status.className = cls || "";
-		status.hidden = !cls;
 	};
 
 	async function handle(f) {
+		status.hidden = true;
+		out.hidden = true;
+		buttonGroup.hidden = true;
+
 		if (!f || !f.type.startsWith("image/")) {
 			setStatus("That is not an image file.", "err");
 			return;
@@ -288,14 +295,15 @@ loadFragment();
 		await new Promise((r) => setTimeout(r, 30)); // let the UI paint before the heavy work
 		try {
 			last = await QRReader.decodeFile(f);
-			render();
 			setStatus(
 				`Decoded: version ${last.version}, error correction ${last.ecLevel}, mask ${last.mask}, ` +
 					`${last.errorsCorrected} byte(s) corrected.`,
 				"ok",
 			);
+			render();
 		} catch (e) {
-			setStatus("Could not read a version 15 QR code: " + e.message, "err");
+			setStatus("Could not read version 15 QR code: " + e.message, "err");
+			status.hidden = false;
 		}
 	}
 
@@ -319,7 +327,9 @@ loadFragment();
 			drop.classList.remove("over");
 		}),
 	);
-	drop.addEventListener("drop", (e) => handle(e.dataTransfer.files[0]));
+	drop.addEventListener("drop", (e) => {
+		handle(e.dataTransfer.files[0]);
+	});
 	// stop the browser from navigating to a file dropped outside the zone
 	["dragover", "drop"].forEach((t) => window.addEventListener(t, (e) => e.preventDefault()));
 	window.addEventListener("paste", (e) => {
@@ -330,8 +340,15 @@ loadFragment();
 		out.select();
 		navigator.clipboard?.writeText(out.value).catch(() => document.execCommand("copy"));
 	});
-	$("open-url").addEventListener("click", () => {
+	$("go-to-decrypt").addEventListener("click", () => {
 		out.select();
-		window.open(out.value, "_blank", "noopener");
+		switchTab("decrypt-json");
+
+		try {
+			const { hash } = new URL(out.value);
+			$("json").value = parseFragment(hash);
+		} catch (e) {
+			setStatus("URL is not correct: " + e.message, "err");
+		}
 	});
 })();

@@ -57,6 +57,6 @@ async function decrypt(masterPassword, payload, aad) {
 		while (end > 0 && padded[end - 1] === 0) end--;
 		return new TextDecoder().decode(padded.subarray(0, end));
 	} catch {
-		throw new Error("Decryption failed: wrong master password or the data has been altered.");
+		throw new Error("Decryption failed: wrong master password or data.");
 	}
 }
