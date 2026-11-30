@@ -1,5 +1,5 @@
 :root {
-	--bg: #eef0f4;
+	--bg: #37474f;
 	--card: #fff;
 	--text: #1d2330;
 	--muted: #6b7280;
@@ -24,6 +24,11 @@ body {
 	font:
 		16px/1.5 system-ui,
 		sans-serif;
+
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
 }
 main {
 	max-width: 680px;
@@ -48,6 +53,14 @@ small {
 .field {
 	margin-top: 14px;
 	margin-bottom: 14px;
+}
+input,
+textarea,
+[contenteditable="true"] {
+	-webkit-user-select: text;
+	-moz-user-select: text;
+	-ms-user-select: text;
+	user-select: text;
 }
 input,
 textarea {
@@ -97,6 +110,9 @@ button.primary {
 button:disabled {
 	opacity: 0.6;
 	cursor: wait;
+}
+.toggle {
+	width: 80px;
 }
 .tabs {
 	display: flex;
