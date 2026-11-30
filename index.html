@@ -4,7 +4,7 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>Password QR Vault</title>
-		<link rel="stylesheet" href="styles.css?v=3" />
+		<link rel="stylesheet" href="styles.css?v=4" />
 	</head>
 	<body>
 		<main>
@@ -22,6 +22,7 @@
 				<button type="button" class="active" data-tab="encrypt">Encrypt</button>
 				<button type="button" data-tab="decrypt-json">Decrypt (JSON)</button>
 				<button type="button" data-tab="decrypt-qr">Decrypt (QR code)</button>
+				<button type="button" data-tab="password-generator">Password Generator</button>
 			</nav>
 
 			<!-- Encrypt tab -->
@@ -132,6 +133,39 @@
 				</div>
 			</section>
 
+			<!-- Password Generator tab-->
+			<section id="panel-password-generator" class="panel" hidden>
+				<div class="grid">
+					<div class="row">
+						<label for="length">Password length:</label>
+						<div class="ctrl">
+							<input type="range" id="length" min="10" max="50" value="16" />
+							<span id="lenValue">16</span>
+						</div>
+					</div>
+
+					<div class="row">
+						<label for="symbols">Contains symbols?</label>
+						<div class="ctrl">
+							<label class="switch">
+								<input type="checkbox" id="symbols" role="switch" />
+								<span class="slider"></span>
+							</label>
+							<span id="symText">No</span>
+						</div>
+					</div>
+
+					<button id="generatePassword" type="button">Generate Password</button>
+					<input
+						type="text"
+						id="generated-password"
+						readonly
+						placeholder="Your password will appear here"
+						aria-label="Generated password"
+					/>
+				</div>
+			</section>
+
 			<hr />
 
 			<div class="download-source">
@@ -139,10 +173,10 @@
 			</div>
 		</main>
 
-		<script src="crypto.js?v=3"></script>
-		<script src="utils.js?v=3"></script>
-		<script src="qr-writer.js?v=3"></script>
-		<script src="qr-reader.js?v=3"></script>
-		<script src="app.js?v=3"></script>
+		<script src="crypto.js?v=4"></script>
+		<script src="utils.js?v=4"></script>
+		<script src="qr-writer.js?v=4"></script>
+		<script src="qr-reader.js?v=4"></script>
+		<script src="app.js?v=4"></script>
 	</body>
 </html>

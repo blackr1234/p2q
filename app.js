@@ -352,3 +352,22 @@ loadFragment();
 		}
 	});
 })();
+
+(() => {
+	const $ = (id) => document.getElementById(id);
+	const lengthEl = $("length");
+	const lenValue = $("lenValue");
+	const symbolsEl = $("symbols");
+	const symText = $("symText");
+	const output = $("generated-password");
+
+	lengthEl.addEventListener("input", () => {
+		lenValue.textContent = lengthEl.value;
+	});
+	symbolsEl.addEventListener("change", () => {
+		symText.textContent = symbolsEl.checked ? "Yes" : "No";
+	});
+	$("generatePassword").addEventListener("click", () => {
+		output.value = generateRandomPassword(Number(lengthEl.value), symbolsEl.checked);
+	});
+})();

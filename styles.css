@@ -9,6 +9,7 @@
 	--err: #c62828;
 	--line: #b9c0ca;
 	--panel: #ffffff;
+	--track: #c9ceda;
 }
 * {
 	box-sizing: border-box;
@@ -185,7 +186,7 @@ a:focus-visible {
 	text-align: right;
 }
 
-/* Decrypt from image */
+/* ========== Decrypt (QR code) tab ========== */
 
 .grid {
 	display: grid;
@@ -258,4 +259,80 @@ select:focus-visible {
 	gap: 12px;
 	align-items: center;
 	flex-wrap: wrap;
+}
+
+/* ========== Password Generator ========== */
+
+input[type="range"] {
+	padding: 0;
+	border: 0;
+}
+
+.ctrl {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex: 1;
+	justify-content: flex-end;
+}
+input[type="range"] {
+	flex: 1;
+	max-width: 180px;
+	accent-color: var(--accent);
+}
+#lenValue {
+	min-width: 2ch;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	color: var(--muted);
+}
+.switch {
+	position: relative;
+	width: 46px;
+	height: 26px;
+	flex: none;
+}
+.switch input {
+	opacity: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	position: absolute;
+	cursor: pointer;
+	z-index: 1;
+}
+.slider {
+	position: absolute;
+	inset: 0;
+	background: var(--track);
+	border-radius: 26px;
+	transition: background 0.2s;
+}
+.slider::before {
+	content: "";
+	position: absolute;
+	width: 20px;
+	height: 20px;
+	left: 3px;
+	top: 3px;
+	background: #fff;
+	border-radius: 50%;
+	transition: transform 0.2s;
+}
+.switch input:checked + .slider {
+	background: var(--accent);
+}
+.switch input:checked + .slider::before {
+	transform: translateX(20px);
+}
+.switch input:focus-visible + .slider {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+#symText {
+	min-width: 3ch;
+	color: var(--muted);
+}
+#generated-password {
+	text-align: center;
 }

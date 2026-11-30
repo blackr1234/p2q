@@ -68,3 +68,41 @@ function getBaseUrl(loc, productionUrl) {
 function sanitizeFilename(name) {
 	return name.replace(/[\\/:*?"<>|\x00-\x1F]/g, "_");
 }
+
+function generateRandomPassword(length, hasSymbols = true) {
+	if (!Number.isInteger(length) || length < 1) {
+		throw new RangeError("length must be a positive integer");
+	}
+
+	const LETTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+	const DIGITS = "0123456789";
+	const SYMBOLS = "!@#$%^&*()-_=+[]{};:,.?";
+
+	// Unbiased secure random integer in [0, max)
+	const randInt = (max) => {
+		const limit = Math.floor(0x100000000 / max) * max;
+		const buf = new Uint32Array(1);
+		do {
+			crypto.getRandomValues(buf);
+		} while (buf[0] >= limit);
+		return buf[0] % max;
+	};
+
+	const pick = (set, count) => Array.from({ length: count }, () => set[randInt(set.length)]);
+
+	// 20% symbols (if enabled); the rest split half letters, half digits
+	const symbolCount = hasSymbols ? Math.round(length * 0.2) : 0;
+	const rest = length - symbolCount;
+	const letterCount = Math.floor(rest / 2);
+	const digitCount = rest - letterCount;
+
+	const chars = [...pick(SYMBOLS, symbolCount), ...pick(LETTERS, letterCount), ...pick(DIGITS, digitCount)];
+
+	// Fisher-Yates shuffle so character types aren't grouped
+	for (let i = chars.length - 1; i > 0; i--) {
+		const j = randInt(i + 1);
+		[chars[i], chars[j]] = [chars[j], chars[i]];
+	}
+
+	return chars.join("");
+}
