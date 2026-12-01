@@ -111,6 +111,7 @@ async function onEncrypt() {
 		validateField(sn, RULES.service),
 		validateField(uid, RULES.userId),
 		validateField(pw, RULES.password),
+		master === pw ? "Master password and service password must be different." : "",
 	].filter(Boolean);
 	if (errors.length) return showMsg("encryptMsg", errors.join("\n"));
 	try {
@@ -154,8 +155,8 @@ async function onDecrypt() {
 	const output = $("output");
 	output.value = "";
 	mask(output);
-	const master = read("master"),
-		text = read("json");
+	const master = read("master");
+	const text = read("json");
 	const masterError = validateField(master, RULES.master);
 	if (masterError) return showMsg("decryptMsg", masterError);
 	try {
